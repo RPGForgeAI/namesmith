@@ -86,6 +86,6 @@ Everything runs locally in your browser. No API calls, no account. Tested on Sil
 
 Names and counts come from [Wikidata](https://www.wikidata.org) (CC0). The word list used to keep invented names from being English words is SCOWL; see `NOTICE-wordlist.txt`. Code is MIT.
 
-Made for [RPGForge](https://rpgforge.ai), where the NPCs in every generated game are named this way. There's also a [web version](https://rpgforge.ai/generators/names).
+Made for [RPG Forge](https://rpgforge.ai), where the NPCs in every generated game are named this way. There's also a [web version](https://rpgforge.ai/generators/names).
 
-[![RPGForge: create and play AI text RPGs at rpgforge.ai](https://raw.githubusercontent.com/RPGForgeAI/namesmith/main/media/rpgforge-banner.webp)](https://rpgforge.ai)
+[![RPG Forge: create and play AI text RPGs at rpgforge.ai](https://raw.githubusercontent.com/RPGForgeAI/namesmith/main/media/rpgforge-banner.webp)](https://rpgforge.ai)

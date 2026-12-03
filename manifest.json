@@ -4,7 +4,7 @@
   "requires": [],
   "optional": [],
   "js": "sillytavern/index.js",
-  "author": "RPGForge",
+  "author": "RPG Forge",
   "version": "0.1.0",
   "homePage": "https://github.com/RPGForgeAI/namesmith",
   "auto_update": true,
