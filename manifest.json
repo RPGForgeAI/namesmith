@@ -1,12 +1,12 @@
 {
-  "display_name": "RPGForge Names",
+  "display_name": "Namesmith",
   "loading_order": 100,
   "requires": [],
   "optional": [],
   "js": "sillytavern/index.js",
   "author": "RPGForge",
   "version": "0.1.0",
-  "homePage": "https://github.com/RPGForgeAI/rpgforge-names",
+  "homePage": "https://github.com/RPGForgeAI/namesmith",
   "auto_update": true,
-  "generate_interceptor": "rpgforgeNamesInterceptor"
+  "generate_interceptor": "namesmithInterceptor"
 }

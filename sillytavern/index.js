@@ -677,7 +677,7 @@ function loadNames(url) {
 // src/stContext.ts
 var toast = () => toastr;
 var jq = (selector) => $(selector);
-var KEY = "rpgforge_names";
+var KEY = "namesmith";
 var DEFAULTS = {
   culture: "",
   sex: "any",
@@ -689,7 +689,7 @@ var DEFAULTS = {
 var IN_CHAT = 1;
 var SYSTEM = 0;
 var ctx = () => SillyTavern.getContext();
-var log = (...a) => console.warn("[RPGForge Names]", ...a);
+var log = (...a) => console.warn("[Namesmith]", ...a);
 function settings() {
   const all = ctx().extensionSettings;
   const merged = { ...DEFAULTS, ...all[KEY] ?? {} };
@@ -869,7 +869,7 @@ function poolText(chat) {
     return "";
   }
 }
-globalThis.rpgforgeNamesInterceptor = (chat) => {
+globalThis.namesmithInterceptor = (chat) => {
   try {
     ctx().setExtensionPrompt(
       KEY,
@@ -886,7 +886,7 @@ globalThis.rpgforgeNamesInterceptor = (chat) => {
 function registerMacros() {
   const c = ctx();
   const plain = [
-    ["randomname", void 0, "full", "a random full name (RPGForge Names)"],
+    ["randomname", void 0, "full", "a random full name (Namesmith)"],
     ["randomname_f", "f", "full", "a random woman's full name"],
     ["randomname_m", "m", "full", "a random man's full name"],
     ["randomgiven", void 0, "given", "a random given name"],
@@ -922,10 +922,10 @@ function settingsPanel() {
     ([v, label]) => `<option value="${v}"${v === selected ? " selected" : ""}>${label}</option>`
   ).join("");
   const html = `
-<div class="rpgforge-names-settings">
+<div class="namesmith-settings">
   <div class="inline-drawer">
     <div class="inline-drawer-toggle inline-drawer-header">
-      <b>RPGForge Names</b>
+      <b>Namesmith</b>
       <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
     </div>
     <div class="inline-drawer-content">
@@ -1004,8 +1004,8 @@ function settingsPanel() {
   try {
     await loadNames(new URL("../data/names.json.gz", import.meta.url));
   } catch (e) {
-    console.error("[RPGForge Names] could not load the name data", e);
-    toast().error("RPGForge Names could not load its name data. See the browser console.");
+    console.error("[Namesmith] could not load the name data", e);
+    toast().error("Namesmith could not load its name data. See the browser console.");
     return;
   }
   if (settings().culture && !findCulture(settings().culture)) settings().culture = "";

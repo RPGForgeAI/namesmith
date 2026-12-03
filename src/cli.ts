@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rpgforge-names [culture] [--sex f|m] [--era medieval|early modern|1800s|modern] [--script latin|ru|ja|ko|zh]
+// namesmith [culture] [--sex f|m] [--era medieval|early modern|1800s|modern] [--script latin|ru|ja|ko|zh]
 //                [--count n] [--invented] [--seed n] [--json] [--cultures]
 import { cultures, ERAS, names, type NameOptions } from './index.js';
 
@@ -15,7 +15,7 @@ const positional = args.filter(
 );
 
 if (flag('help') || flag('h')) {
-  console.log(`usage: rpgforge-names [culture] [--sex f|m] [--era ${ERAS.join('|')}] [--script latin|ru|ja|ko|zh]
+  console.log(`usage: namesmith [culture] [--sex f|m] [--era ${ERAS.join('|')}] [--script latin|ru|ja|ko|zh]
                       [--count n] [--invented] [--seed n] [--json] [--cultures]`);
   process.exit(0);
 }

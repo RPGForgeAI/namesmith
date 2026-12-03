@@ -1,22 +1,22 @@
-# rpgforge-names
+# Namesmith
 
-![An anime elf says "Hi, I'm Elara!" and gets punched: a name generator so AI characters stop being called Elara](https://raw.githubusercontent.com/RPGForgeAI/rpgforge-names/main/media/elara.webp)
+![An anime elf says "Hi, I'm Elara!" and gets punched: a name generator so AI characters stop being called Elara](https://raw.githubusercontent.com/RPGForgeAI/namesmith/main/media/elara.webp)
 
-Real names by culture, sex and era, weighted by how many people actually held them. Or invented ones that sound like they belong.
+**Your next character won't be called Elara Vance.**
 
-Your fantasy villagers don't all have to be called Elara.
+A name generator for AI roleplay, games and writing: real names by culture, sex and era, weighted by how many people actually held them, or invented ones that sound like they belong. It comes as a [SillyTavern extension](#sillytavern-extension) and as the npm package [`namesmith`](https://www.npmjs.com/package/namesmith).
 
 ```
-$ npx rpgforge-names japanese --era medieval --count 4
-Yurie Ashikaga  (f, Japanese)
-Noriaki Fujiwara  (m, Japanese)
-Yasuko Nagao  (f, Japanese)
-Sukune Nijō  (m, Japanese)
+$ npx namesmith japanese --era medieval --count 4
+Junshi Fujiwara  (f, Japanese)
+Takamoto Isshiki  (m, Japanese)
+Nariko Konoe  (f, Japanese)
+Kaneyoshi Minamoto  (m, Japanese)
 
-$ npx rpgforge-names norse --invented --count 3
-Harpaluk Nielsson  (f, Nordic)
-Naphta Nørre  (m, Nordic)
-Ottina Ceder  (f, Nordic)
+$ npx namesmith norse --invented --count 3
+Lottale Reuterberg  (f, Nordic)
+Ólavus Bergesen  (m, Nordic)
+Helemøy Hamsen  (f, Nordic)
 ```
 
 - **30 cultures**: English, Iberian, South Asian, Arabic, Chinese, French, Germanic, East Slavic, Japanese, West African, Nordic, Celtic, Korean, Greek, Hebrew, Basque and more. Language and country names work too (`russian`, `mexican`, `viking`).
@@ -30,11 +30,11 @@ Ottina Ceder  (f, Nordic)
 ## Install
 
 ```sh
-npm install rpgforge-names
+npm install namesmith
 ```
 
 ```js
-import { names, name, cultures } from 'rpgforge-names';
+import { names, name, cultures } from 'namesmith';
 
 names({ culture: 'french', sex: 'f', era: '1800s', count: 3 });
 // [{ full: 'Suzanne Pélissier', given: 'Suzanne', family: 'Pélissier', sex: 'f', culture: 'French' }, ...]
@@ -58,8 +58,8 @@ cultures(); // [{ label, slug, scripts }, ...]
 In the browser, load the data once first (about 1.9 MB, gzipped):
 
 ```js
-import { loadNames, names } from 'rpgforge-names';
-await loadNames('/path/to/rpgforge-names/data/names.json.gz');
+import { loadNames, names } from 'namesmith';
+await loadNames('/path/to/namesmith/data/names.json.gz');
 ```
 
 ## SillyTavern extension
@@ -69,7 +69,7 @@ Ask a model to introduce a character and you get Elara, Kael, Lyra or Elias Thor
 **Install:** in SillyTavern, open **Extensions → Install extension** and paste:
 
 ```
-https://github.com/RPGForgeAI/rpgforge-names
+https://github.com/RPGForgeAI/namesmith
 ```
 
 **What it does:**
@@ -78,7 +78,7 @@ https://github.com/RPGForgeAI/rpgforge-names
 - **Set the culture per chat:** `/namepool japanese era=medieval`, `/namepool norse invented=on`, `/namepool off`, `/namepool reset`. It's saved with the chat, so your samurai story and your space opera each keep their own names. Plain `/namepool` tells you what the chat uses.
 - **`/name` for names on demand:** `/name japanese era=medieval`, `/name norse sex=f count=5`, `/name celtic invented=on`, `/name french part=given`. Pipe it anywhere: `/name german | /echo`.
 - **Macros** for cards, lorebooks and prompts: `{{randomname}}`, `{{randomname_f}}`, `{{randomname_m}}`, `{{randomgiven}}`, `{{randomfamily}}`. With the newer macro engine (on by default in current SillyTavern), they also take a culture: `{{randomname::japanese}}`.
-- **Settings panel** (Extensions drawer → RPGForge Names): default culture, era, invented names, and a "Generate 10" button where you click a name to copy it.
+- **Settings panel** (Extensions drawer → Namesmith): default culture, era, invented names, and a "Generate 10" button where you click a name to copy it.
 
 Everything runs locally in your browser. No API calls, no account. Tested on SillyTavern 1.12.14 and 1.19.1.
 
@@ -88,4 +88,4 @@ Names and counts come from [Wikidata](https://www.wikidata.org) (CC0). The word 
 
 Made for [RPGForge](https://rpgforge.ai), where the NPCs in every generated game are named this way. There's also a [web version](https://rpgforge.ai/generators/names).
 
-[![RPGForge: create and play AI text RPGs at rpgforge.ai](https://raw.githubusercontent.com/RPGForgeAI/rpgforge-names/main/media/rpgforge-banner.webp)](https://rpgforge.ai)
+[![RPGForge: create and play AI text RPGs at rpgforge.ai](https://raw.githubusercontent.com/RPGForgeAI/namesmith/main/media/rpgforge-banner.webp)](https://rpgforge.ai)

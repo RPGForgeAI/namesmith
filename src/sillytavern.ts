@@ -42,7 +42,7 @@ function poolText(chat: { mes?: string }[]): string {
 }
 
 /** Runs before every generation (manifest `generate_interceptor`): rolls a fresh pool. */
-(globalThis as unknown as Record<string, unknown>).rpgforgeNamesInterceptor = (
+(globalThis as unknown as Record<string, unknown>).namesmithInterceptor = (
   chat: { mes?: string }[],
 ) => {
   try {
@@ -64,7 +64,7 @@ function poolText(chat: { mes?: string }[]): string {
 function registerMacros() {
   const c = ctx();
   const plain: [string, 'f' | 'm' | undefined, 'full' | 'given' | 'family', string][] = [
-    ['randomname', undefined, 'full', 'a random full name (RPGForge Names)'],
+    ['randomname', undefined, 'full', 'a random full name (Namesmith)'],
     ['randomname_f', 'f', 'full', "a random woman's full name"],
     ['randomname_m', 'm', 'full', "a random man's full name"],
     ['randomgiven', undefined, 'given', 'a random given name'],
@@ -109,10 +109,10 @@ function settingsPanel() {
       )
       .join('');
   const html = `
-<div class="rpgforge-names-settings">
+<div class="namesmith-settings">
   <div class="inline-drawer">
     <div class="inline-drawer-toggle inline-drawer-header">
-      <b>RPGForge Names</b>
+      <b>Namesmith</b>
       <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
     </div>
     <div class="inline-drawer-content">
@@ -197,8 +197,8 @@ function settingsPanel() {
   try {
     await loadNames(new URL('../data/names.json.gz', import.meta.url));
   } catch (e) {
-    console.error('[RPGForge Names] could not load the name data', e);
-    toast().error('RPGForge Names could not load its name data. See the browser console.');
+    console.error('[Namesmith] could not load the name data', e);
+    toast().error('Namesmith could not load its name data. See the browser console.');
     return;
   }
   // A saved culture that resolves to none falls back to any.

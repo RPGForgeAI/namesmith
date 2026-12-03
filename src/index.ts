@@ -1,4 +1,4 @@
-// rpgforge-names: real names by culture, sex and era, weighted by how many people held them,
+// namesmith: real names by culture, sex and era, weighted by how many people held them,
 // or names invented in a culture's sound. Data: Wikidata (CC0).
 import { isLoaded, nameData, type RawNameData, setNameData } from './corpus.js';
 import { type Era, ERAS, type Script, SCRIPTS, slugOf } from './terms.js';

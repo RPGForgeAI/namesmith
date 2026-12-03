@@ -47,7 +47,7 @@ type Toast = {
   info(msg: string): void;
 };
 
-export const KEY = 'rpgforge_names';
+export const KEY = 'namesmith';
 export type Era = (typeof ERAS)[number];
 export type Settings = {
   culture: string;
@@ -72,7 +72,7 @@ export const IN_CHAT = 1;
 export const SYSTEM = 0;
 
 export const ctx = () => SillyTavern.getContext();
-export const log = (...a: unknown[]) => console.warn('[RPGForge Names]', ...a);
+export const log = (...a: unknown[]) => console.warn('[Namesmith]', ...a);
 
 export function settings(): Settings {
   const all = ctx().extensionSettings;
