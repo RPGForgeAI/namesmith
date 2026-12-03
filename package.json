@@ -1,0 +1,51 @@
+{
+  "name": "rpgforge-names",
+  "version": "0.1.0",
+  "description": "Real names by culture, sex and era, weighted by how many people actually held them, or invented in a culture's sound. 30 cultures; Latin, Cyrillic, Japanese, Korean and Chinese scripts.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://rpgforge.ai/generators/names",
+  "keywords": [
+    "names",
+    "name-generator",
+    "random-name",
+    "fantasy",
+    "rpg",
+    "npc",
+    "character",
+    "worldbuilding",
+    "sillytavern"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RPGForgeAI/rpgforge-names"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "rpgforge-names": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "LICENSE",
+    "NOTICE-wordlist.txt"
+  ],
+  "engines": {
+    "node": ">=20.16"
+  },
+  "scripts": {
+    "test": "tsx --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.3",
+    "@types/node": "^26.1.1"
+  }
+}
