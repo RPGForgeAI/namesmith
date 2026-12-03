@@ -1,5 +1,7 @@
 # rpgforge-names
 
+![An anime elf says "Hi, I'm Elara!" and gets punched: a name generator so AI characters stop being called Elara](https://raw.githubusercontent.com/RPGForgeAI/rpgforge-names/main/media/elara.webp)
+
 Real names by culture, sex and era, weighted by how many people actually held them. Or invented ones that sound like they belong.
 
 Your fantasy villagers don't all have to be called Elara.
@@ -85,3 +87,5 @@ Everything runs locally in your browser. No API calls, no account. Tested on Sil
 Names and counts come from [Wikidata](https://www.wikidata.org) (CC0). The word list used to keep invented names from being English words is SCOWL; see `NOTICE-wordlist.txt`. Code is MIT.
 
 Made for [RPGForge](https://rpgforge.ai), where the NPCs in every generated game are named this way. There's also a [web version](https://rpgforge.ai/generators/names).
+
+[![RPGForge: create and play AI text RPGs at rpgforge.ai](https://raw.githubusercontent.com/RPGForgeAI/rpgforge-names/main/media/rpgforge-banner.webp)](https://rpgforge.ai)
