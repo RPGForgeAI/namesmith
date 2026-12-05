@@ -1,19 +1,22 @@
 // SillyTavern extension. Three ways in:
 // - the name pool: before every reply, a few fresh names go into the prompt for any new
 //   character the model introduces (on by default; the reason most people install this);
-// - /name and /namepool slash commands;
-// - {{randomname}} and friends, for cards, lorebooks and prompts.
+// - /randomname and /namepool slash commands;
+// - {{randomname}} and friends, for cards, lorebooks and prompts: each keeps its name for the
+//   rest of the chat.
 // Built to sillytavern/index.js; the corpus is fetched from ../data next to it.
 import { cultures, ERAS, findCulture, isLoaded, loadNames, names } from './index.js';
 import { registerSlashCommands } from './stCommands.js';
 import {
   ctx,
-  draw,
   effective,
   IN_CHAT,
   jq,
+  keptName,
+  keptNames,
   KEY,
   log,
+  nameButtons,
   settings,
   SYSTEM,
   toast,
@@ -28,7 +31,12 @@ function poolText(chat: { mes?: string }[]): string {
   const s = effective();
   if (!isLoaded() || !s.pool) return '';
   const c = ctx();
-  const seen = [c.name1, c.name2, ...chat.slice(-80).map((m) => m?.mes ?? '')].join('\n');
+  const seen = [
+    c.name1,
+    c.name2,
+    ...Object.values(keptNames()),
+    ...chat.slice(-80).map((m) => m?.mes ?? ''),
+  ].join('\n');
   const size = Math.max(2, Math.min(20, Math.round(s.poolSize)));
   const base = { culture: s.culture || undefined, era: s.era, invented: s.invented, avoid: seen };
   try {
@@ -76,21 +84,38 @@ function registerMacros() {
     try {
       if (engine)
         // The newer engine also takes a culture: {{randomname::japanese}}.
+        // The newer engine also takes a culture and a label, in either order:
+        // {{randomname::japanese}}, {{randomname_f::rival}}, {{randomname_f::japanese::rival}}.
+        // Each label is its own person; the same call says the same name all chat.
         engine.register(key, {
           description,
           unnamedArgs: [
             {
               name: 'culture',
-              description: 'culture or language, e.g. japanese',
+              description: 'culture or language (e.g. japanese), or a label for a second person',
+              optional: true,
+              type: 'string',
+            },
+            {
+              name: 'label',
+              description: 'a label, so two calls name two different people (e.g. rival)',
               optional: true,
               type: 'string',
             },
           ],
-          exampleUsage: [`{{${key}}}`, `{{${key}::japanese}}`],
-          handler: ({ unnamedArgs }: { unnamedArgs?: string[] }) =>
-            draw({ ...(unnamedArgs?.[0] ? { culture: unnamedArgs[0] } : {}), ...fixed }, part),
+          exampleUsage: [`{{${key}}}`, `{{${key}::japanese}}`, `{{${key}::japanese::rival}}`],
+          handler: ({ unnamedArgs }: { unnamedArgs?: string[] }) => {
+            const args = (unnamedArgs ?? []).map((a) => a.trim()).filter(Boolean);
+            const culture = args.find((a) => findCulture(a));
+            const label = args.filter((a) => a !== culture).join(' ');
+            return keptName(
+              `${key}|${culture ?? ''}|${label}`,
+              { ...(culture ? { culture } : {}), ...fixed },
+              part,
+            );
+          },
         });
-      else c.registerMacro(key, () => draw(fixed, part), description);
+      else c.registerMacro(key, () => keptName(`${key}||`, fixed, part), description);
     } catch (e) {
       log(`could not register {{${key}}}`, e);
     }
@@ -126,7 +151,7 @@ function settingsPanel() {
         s.era,
       )}</select>
       <label class="checkbox_label"><input id="rpgn_invented" type="checkbox"${s.invented ? ' checked' : ''}> Invent names in the culture's sound (elves, aliens, made-up lands)</label>
-      <label for="rpgn_sex">Sex for <code>{{randomname}}</code> and <code>/name</code></label>
+      <label for="rpgn_sex">Sex for <code>{{randomname}}</code> and <code>/randomname</code></label>
       <select id="rpgn_sex" class="text_pole">${options(
         [
           ['any', 'Any'],
@@ -139,7 +164,7 @@ function settingsPanel() {
         <div id="rpgn_roll" class="menu_button">Generate 10</div>
       </div>
       <div id="rpgn_out" style="display:flex;flex-wrap:wrap;gap:4px"></div>
-      <small>Click a name to copy it. Real names from Wikidata, weighted by how many people held them. <a href="https://rpgforge.ai/generators/names" target="_blank" rel="noopener">Web version</a></small>
+      <small>Click a name to copy it. In a chat, <code>/randomname</code> shows names the same way. Real names from Wikidata, weighted by how many people held them. <a href="https://rpgforge.ai/generators/names" target="_blank" rel="noopener">Web version</a></small>
     </div>
   </div>
 </div>`;
@@ -179,15 +204,7 @@ function settingsPanel() {
     } catch (e) {
       toast().error((e as Error).message);
     }
-    const out = jq('#rpgn_out').empty();
-    for (const n of list)
-      jq('<span class="menu_button" style="padding:2px 8px">')
-        .text(n)
-        .on('click', () => {
-          navigator.clipboard?.writeText(n);
-          toast().success(`Copied ${n}`);
-        })
-        .appendTo(out);
+    nameButtons(list, jq('#rpgn_out').empty());
   });
 }
 

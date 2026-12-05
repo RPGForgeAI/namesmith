@@ -1,6 +1,6 @@
 {
   "name": "namesmith",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Name generator: real names by culture, sex and era, weighted by how many people held them, or invented in a culture's sound. 30 cultures; Latin, Cyrillic, Japanese, Korean and Chinese scripts.",
   "type": "module",
   "license": "MIT",

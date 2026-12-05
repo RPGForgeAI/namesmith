@@ -1,11 +1,14 @@
-// The /name and /namepool slash commands.
+// The /randomname and /namepool slash commands.
 import { cultures, ERAS, findCulture, names, type NameOptions } from './index.js';
 import {
   chatOverride,
   ctx,
   effective,
+  forgetKeptNames,
+  jq,
   KEY,
   log,
+  nameButtons,
   pick,
   toast,
   type ChatOverride,
@@ -17,7 +20,7 @@ const str = (v: unknown) => (v === undefined || v === null ? '' : String(v).trim
 const on = (v: unknown) => ['on', 'true', '1', 'yes'].includes(str(v).toLowerCase());
 
 /**
- * SillyTavern reads key=value only before the free text, so `/name japanese era=medieval`
+ * SillyTavern reads key=value only before the free text, so `/randomname japanese era=medieval`
  * arrives as one string: its key=value words become options, the rest is the free text.
  */
 function splitArgs(
@@ -35,6 +38,31 @@ function splitArgs(
   return [args, rest.join(' ')];
 }
 
+/** What was last typed in the chat box (SillyTavern empties it before running a command). */
+let typed = '';
+
+/**
+ * A command typed alone in the chat box shows nothing: its result goes nowhere unless piped.
+ * So /randomname typed alone shows its names in a popup; piped (`/randomname | /echo`) or run from a
+ * script, it only returns them.
+ */
+function showIfTypedAlone(list: string[]) {
+  const c = ctx();
+  const fromChatBox = document
+    .querySelector('#form_sheld')
+    ?.classList.contains('isExecutingCommandsFromChatInput');
+  if (!fromChatBox || typed.includes('|') || !list.length) return;
+  if (!c.callGenericPopup || !c.POPUP_TYPE) {
+    toast().info(list.join(', '));
+    return;
+  }
+  const box = document.createElement('div');
+  box.innerHTML =
+    '<h3>Names</h3><div class="rpgn-list" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center"></div><small>Click a name to copy it.</small>';
+  nameButtons(list, jq(box.querySelector('.rpgn-list')!));
+  void c.callGenericPopup(box, c.POPUP_TYPE.TEXT);
+}
+
 function describe(s: Settings): string {
   const culture = s.culture ? (findCulture(s.culture)?.label ?? s.culture) : 'any culture';
   return `${culture}, ${s.era}${s.invented ? ', invented' : ''}`;
@@ -49,8 +77,12 @@ export function registerSlashCommands() {
     SlashCommandArgument,
     ARGUMENT_TYPE,
   } = c;
+  const box = document.querySelector<HTMLTextAreaElement>('#send_textarea');
+  box?.addEventListener('input', () => {
+    if (box.value.trim()) typed = box.value;
+  });
   if (!SlashCommandParser?.addCommandObject) {
-    log('this SillyTavern is too old for /name; the macros and name pool still work');
+    log('this SillyTavern is too old for /randomname; the macros and name pool still work');
     return;
   }
   const named = (name: string, description: string, enumList?: string[]) =>
@@ -63,23 +95,24 @@ export function registerSlashCommands() {
 
   SlashCommandParser.addCommandObject(
     SlashCommand.fromProps({
-      name: 'name',
+      // Not /name: SillyTavern already uses that as an alias for /persona.
+      name: 'randomname',
       aliases: ['names'],
       returns: 'names, separated by commas',
       callback: (namedArgs: Record<string, unknown>, unnamed: unknown) => {
         const [args, rest] = splitArgs(namedArgs, unnamed);
         const s = effective();
         try {
-          return names({
+          const list = names({
             culture: str(args.culture) || rest || s.culture || undefined,
             sex: (str(args.sex) || s.sex) as NameOptions['sex'],
             era: (str(args.era) || s.era) as Era,
             script: (str(args.script) || 'latin') as NameOptions['script'],
             count: Number(str(args.count) || 1),
             invented: args.invented === undefined ? s.invented : on(args.invented),
-          })
-            .map((n) => pick(n, str(args.part) || 'full'))
-            .join(', ');
+          }).map((n) => pick(n, str(args.part) || 'full'));
+          showIfTypedAlone(list);
+          return list.join(', ');
         } catch (e) {
           toast().error((e as Error).message);
           return '';
@@ -101,8 +134,8 @@ export function registerSlashCommands() {
         SlashCommandArgument.fromProps({ description: 'culture', typeList: ARGUMENT_TYPE.STRING }),
       ],
       helpString: `<div>Real names by culture, sex and era, weighted by how many people held them.</div>
-        <div>Examples: <code>/name japanese era=medieval</code>, <code>/name norse sex=f count=5</code>, <code>/name celtic invented=on</code>.</div>
-        <div>Pipe it on: <code>/name french | /echo</code></div>`,
+        <div>Examples: <code>/randomname japanese era=medieval</code>, <code>/randomname norse sex=f count=5</code>, <code>/randomname celtic invented=on</code>.</div>
+        <div>Pipe it on: <code>/randomname french | /echo</code></div>`,
     }),
   );
 
@@ -115,6 +148,12 @@ export function registerSlashCommands() {
         const meta = ctx().chatMetadata;
         if (!meta) return '';
         const word = rest.toLowerCase();
+        if (word === 'reroll') {
+          forgetKeptNames();
+          await ctx().saveMetadata();
+          toast().info('The name macros will draw new names in this chat');
+          return '';
+        }
         const next: ChatOverride = word === 'reset' ? {} : { ...chatOverride() };
         if (word === 'off') next.pool = false;
         else if (word === 'on') next.pool = true;
@@ -153,12 +192,12 @@ export function registerSlashCommands() {
       ],
       unnamedArgumentList: [
         SlashCommandArgument.fromProps({
-          description: 'a culture, or on / off / reset',
+          description: 'a culture, or on / off / reset / reroll',
           typeList: ARGUMENT_TYPE.STRING,
         }),
       ],
       helpString: `<div>Sets the name pool for this chat only (saved with the chat).</div>
-        <div><code>/namepool japanese era=medieval</code>, <code>/namepool celtic invented=on</code>, <code>/namepool off</code>, <code>/namepool reset</code> (back to the extension settings). With nothing, says what this chat uses.</div>`,
+        <div><code>/namepool japanese era=medieval</code>, <code>/namepool celtic invented=on</code>, <code>/namepool off</code>, <code>/namepool reset</code> (back to the extension settings), <code>/namepool reroll</code> (new names for this chat's <code>{{randomname}}</code> macros). With nothing, says what this chat uses.</div>`,
     }),
   );
 }

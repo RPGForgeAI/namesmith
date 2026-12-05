@@ -9,6 +9,10 @@ type StContext = {
   extensionSettings: Record<string, unknown>;
   chatMetadata?: Record<string, unknown>;
   saveMetadata(): Promise<void>;
+  saveMetadataDebounced?(): void;
+  getCurrentChatId?(): string | undefined;
+  callGenericPopup?(content: HTMLElement, type: number): Promise<unknown>;
+  POPUP_TYPE?: { TEXT: number };
   saveSettingsDebounced(): void;
   setExtensionPrompt(
     key: string,
@@ -36,11 +40,11 @@ export type Jq = {
   appendTo(target: Jq): Jq;
 };
 declare const SillyTavern: { getContext(): StContext };
-declare const $: (selector: string) => Jq;
+declare const $: (selector: string | Element) => Jq;
 declare const toastr: Toast;
 /** SillyTavern's page globals, reached through these so the other files declare nothing. */
 export const toast = (): Toast => toastr;
-export const jq = (selector: string): Jq => $(selector);
+export const jq = (selector: string | Element): Jq => $(selector);
 type Toast = {
   error(msg: string): void;
   success(msg: string): void;
@@ -48,6 +52,8 @@ type Toast = {
 };
 
 export const KEY = 'namesmith';
+/** Chat metadata key for the names the macros drew in that chat. */
+const KEPT = 'namesmith_names';
 export type Era = (typeof ERAS)[number];
 export type Settings = {
   culture: string;
@@ -112,4 +118,54 @@ export function draw(
     log((e as Error).message);
     return '';
   }
+}
+
+/** The names the macros drew in this chat, by macro call; empty outside a chat. */
+export function keptNames(): Record<string, string> {
+  const c = ctx();
+  if (!c.chatMetadata || !c.getCurrentChatId?.()) return {};
+  return (c.chatMetadata[KEPT] as Record<string, string> | undefined) ?? {};
+}
+
+export function forgetKeptNames() {
+  const meta = ctx().chatMetadata;
+  if (meta) delete meta[KEPT];
+}
+
+/**
+ * A macro's name in this chat. The first use draws it and saves it with the chat, so a card
+ * that says {{randomname_f}} gets the same woman every turn; a new chat draws again. Outside a
+ * chat (a card preview) it is a fresh draw each time.
+ */
+export function keptName(
+  id: string,
+  over: Partial<NameOptions>,
+  part: 'full' | 'given' | 'family',
+): string {
+  const c = ctx();
+  if (!c.chatMetadata || !c.getCurrentChatId?.()) return draw(over, part);
+  const kept = (c.chatMetadata[KEPT] ??= {}) as Record<string, string>;
+  if (kept[id]) return kept[id];
+  const name = draw({ ...over, avoid: Object.values(kept).join('\n') }, part);
+  if (!name) return name;
+  kept[id] = name;
+  try {
+    if (c.saveMetadataDebounced) c.saveMetadataDebounced();
+    else void c.saveMetadata().catch((e) => log('could not save the chat', e));
+  } catch (e) {
+    log('could not save the chat', e);
+  }
+  return name;
+}
+
+/** Names as buttons that copy themselves when clicked (the panel's list and /randomname's popup). */
+export function nameButtons(list: string[], target: Jq) {
+  for (const n of list)
+    jq('<span class="menu_button" style="padding:2px 8px;white-space:nowrap">')
+      .text(n)
+      .on('click', () => {
+        void navigator.clipboard?.writeText(n);
+        toast().success(`Copied ${n}`);
+      })
+      .appendTo(target);
 }

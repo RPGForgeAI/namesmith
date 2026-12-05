@@ -678,6 +678,7 @@ function loadNames(url) {
 var toast = () => toastr;
 var jq = (selector) => $(selector);
 var KEY = "namesmith";
+var KEPT = "namesmith_names";
 var DEFAULTS = {
   culture: "",
   sex: "any",
@@ -721,6 +722,38 @@ function draw(over = {}, part = "full") {
     return "";
   }
 }
+function keptNames() {
+  const c = ctx();
+  if (!c.chatMetadata || !c.getCurrentChatId?.()) return {};
+  return c.chatMetadata[KEPT] ?? {};
+}
+function forgetKeptNames() {
+  const meta = ctx().chatMetadata;
+  if (meta) delete meta[KEPT];
+}
+function keptName(id, over, part) {
+  const c = ctx();
+  if (!c.chatMetadata || !c.getCurrentChatId?.()) return draw(over, part);
+  const kept = c.chatMetadata[KEPT] ??= {};
+  if (kept[id]) return kept[id];
+  const name = draw({ ...over, avoid: Object.values(kept).join("\n") }, part);
+  if (!name) return name;
+  kept[id] = name;
+  try {
+    if (c.saveMetadataDebounced) c.saveMetadataDebounced();
+    else void c.saveMetadata().catch((e) => log("could not save the chat", e));
+  } catch (e) {
+    log("could not save the chat", e);
+  }
+  return name;
+}
+function nameButtons(list, target) {
+  for (const n of list)
+    jq('<span class="menu_button" style="padding:2px 8px;white-space:nowrap">').text(n).on("click", () => {
+      void navigator.clipboard?.writeText(n);
+      toast().success(`Copied ${n}`);
+    }).appendTo(target);
+}
 
 // src/stCommands.ts
 var str = (v) => v === void 0 || v === null ? "" : String(v).trim();
@@ -733,6 +766,20 @@ function splitArgs(named, unnamed) {
     return !m && w;
   });
   return [args, rest.join(" ")];
+}
+var typed = "";
+function showIfTypedAlone(list) {
+  const c = ctx();
+  const fromChatBox = document.querySelector("#form_sheld")?.classList.contains("isExecutingCommandsFromChatInput");
+  if (!fromChatBox || typed.includes("|") || !list.length) return;
+  if (!c.callGenericPopup || !c.POPUP_TYPE) {
+    toast().info(list.join(", "));
+    return;
+  }
+  const box = document.createElement("div");
+  box.innerHTML = '<h3>Names</h3><div class="rpgn-list" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center"></div><small>Click a name to copy it.</small>';
+  nameButtons(list, jq(box.querySelector(".rpgn-list")));
+  void c.callGenericPopup(box, c.POPUP_TYPE.TEXT);
 }
 function describe(s) {
   const culture = s.culture ? findCulture(s.culture)?.label ?? s.culture : "any culture";
@@ -747,8 +794,12 @@ function registerSlashCommands() {
     SlashCommandArgument,
     ARGUMENT_TYPE
   } = c;
+  const box = document.querySelector("#send_textarea");
+  box?.addEventListener("input", () => {
+    if (box.value.trim()) typed = box.value;
+  });
   if (!SlashCommandParser?.addCommandObject) {
-    log("this SillyTavern is too old for /name; the macros and name pool still work");
+    log("this SillyTavern is too old for /randomname; the macros and name pool still work");
     return;
   }
   const named = (name, description, enumList) => SlashCommandNamedArgument.fromProps({
@@ -759,21 +810,24 @@ function registerSlashCommands() {
   });
   SlashCommandParser.addCommandObject(
     SlashCommand.fromProps({
-      name: "name",
+      // Not /name: SillyTavern already uses that as an alias for /persona.
+      name: "randomname",
       aliases: ["names"],
       returns: "names, separated by commas",
       callback: (namedArgs, unnamed) => {
         const [args, rest] = splitArgs(namedArgs, unnamed);
         const s = effective();
         try {
-          return names({
+          const list = names({
             culture: str(args.culture) || rest || s.culture || void 0,
             sex: str(args.sex) || s.sex,
             era: str(args.era) || s.era,
             script: str(args.script) || "latin",
             count: Number(str(args.count) || 1),
             invented: args.invented === void 0 ? s.invented : on(args.invented)
-          }).map((n) => pick2(n, str(args.part) || "full")).join(", ");
+          }).map((n) => pick2(n, str(args.part) || "full"));
+          showIfTypedAlone(list);
+          return list.join(", ");
         } catch (e) {
           toast().error(e.message);
           return "";
@@ -795,8 +849,8 @@ function registerSlashCommands() {
         SlashCommandArgument.fromProps({ description: "culture", typeList: ARGUMENT_TYPE.STRING })
       ],
       helpString: `<div>Real names by culture, sex and era, weighted by how many people held them.</div>
-        <div>Examples: <code>/name japanese era=medieval</code>, <code>/name norse sex=f count=5</code>, <code>/name celtic invented=on</code>.</div>
-        <div>Pipe it on: <code>/name french | /echo</code></div>`
+        <div>Examples: <code>/randomname japanese era=medieval</code>, <code>/randomname norse sex=f count=5</code>, <code>/randomname celtic invented=on</code>.</div>
+        <div>Pipe it on: <code>/randomname french | /echo</code></div>`
     })
   );
   SlashCommandParser.addCommandObject(
@@ -808,6 +862,12 @@ function registerSlashCommands() {
         const meta = ctx().chatMetadata;
         if (!meta) return "";
         const word = rest.toLowerCase();
+        if (word === "reroll") {
+          forgetKeptNames();
+          await ctx().saveMetadata();
+          toast().info("The name macros will draw new names in this chat");
+          return "";
+        }
         const next = word === "reset" ? {} : { ...chatOverride() };
         if (word === "off") next.pool = false;
         else if (word === "on") next.pool = true;
@@ -842,12 +902,12 @@ function registerSlashCommands() {
       ],
       unnamedArgumentList: [
         SlashCommandArgument.fromProps({
-          description: "a culture, or on / off / reset",
+          description: "a culture, or on / off / reset / reroll",
           typeList: ARGUMENT_TYPE.STRING
         })
       ],
       helpString: `<div>Sets the name pool for this chat only (saved with the chat).</div>
-        <div><code>/namepool japanese era=medieval</code>, <code>/namepool celtic invented=on</code>, <code>/namepool off</code>, <code>/namepool reset</code> (back to the extension settings). With nothing, says what this chat uses.</div>`
+        <div><code>/namepool japanese era=medieval</code>, <code>/namepool celtic invented=on</code>, <code>/namepool off</code>, <code>/namepool reset</code> (back to the extension settings), <code>/namepool reroll</code> (new names for this chat's <code>{{randomname}}</code> macros). With nothing, says what this chat uses.</div>`
     })
   );
 }
@@ -857,7 +917,12 @@ function poolText(chat) {
   const s = effective();
   if (!isLoaded() || !s.pool) return "";
   const c = ctx();
-  const seen = [c.name1, c.name2, ...chat.slice(-80).map((m) => m?.mes ?? "")].join("\n");
+  const seen = [
+    c.name1,
+    c.name2,
+    ...Object.values(keptNames()),
+    ...chat.slice(-80).map((m) => m?.mes ?? "")
+  ].join("\n");
   const size = Math.max(2, Math.min(20, Math.round(s.poolSize)));
   const base = { culture: s.culture || void 0, era: s.era, invented: s.invented, avoid: seen };
   try {
@@ -902,15 +967,30 @@ function registerMacros() {
           unnamedArgs: [
             {
               name: "culture",
-              description: "culture or language, e.g. japanese",
+              description: "culture or language (e.g. japanese), or a label for a second person",
+              optional: true,
+              type: "string"
+            },
+            {
+              name: "label",
+              description: "a label, so two calls name two different people (e.g. rival)",
               optional: true,
               type: "string"
             }
           ],
-          exampleUsage: [`{{${key2}}}`, `{{${key2}::japanese}}`],
-          handler: ({ unnamedArgs }) => draw({ ...unnamedArgs?.[0] ? { culture: unnamedArgs[0] } : {}, ...fixed }, part)
+          exampleUsage: [`{{${key2}}}`, `{{${key2}::japanese}}`, `{{${key2}::japanese::rival}}`],
+          handler: ({ unnamedArgs }) => {
+            const args = (unnamedArgs ?? []).map((a) => a.trim()).filter(Boolean);
+            const culture = args.find((a) => findCulture(a));
+            const label = args.filter((a) => a !== culture).join(" ");
+            return keptName(
+              `${key2}|${culture ?? ""}|${label}`,
+              { ...culture ? { culture } : {}, ...fixed },
+              part
+            );
+          }
         });
-      else c.registerMacro(key2, () => draw(fixed, part), description);
+      else c.registerMacro(key2, () => keptName(`${key2}||`, fixed, part), description);
     } catch (e) {
       log(`could not register {{${key2}}}`, e);
     }
@@ -939,7 +1019,7 @@ function settingsPanel() {
     s.era
   )}</select>
       <label class="checkbox_label"><input id="rpgn_invented" type="checkbox"${s.invented ? " checked" : ""}> Invent names in the culture's sound (elves, aliens, made-up lands)</label>
-      <label for="rpgn_sex">Sex for <code>{{randomname}}</code> and <code>/name</code></label>
+      <label for="rpgn_sex">Sex for <code>{{randomname}}</code> and <code>/randomname</code></label>
       <select id="rpgn_sex" class="text_pole">${options(
     [
       ["any", "Any"],
@@ -952,7 +1032,7 @@ function settingsPanel() {
         <div id="rpgn_roll" class="menu_button">Generate 10</div>
       </div>
       <div id="rpgn_out" style="display:flex;flex-wrap:wrap;gap:4px"></div>
-      <small>Click a name to copy it. Real names from Wikidata, weighted by how many people held them. <a href="https://rpgforge.ai/generators/names" target="_blank" rel="noopener">Web version</a></small>
+      <small>Click a name to copy it. In a chat, <code>/randomname</code> shows names the same way. Real names from Wikidata, weighted by how many people held them. <a href="https://rpgforge.ai/generators/names" target="_blank" rel="noopener">Web version</a></small>
     </div>
   </div>
 </div>`;
@@ -992,12 +1072,7 @@ function settingsPanel() {
     } catch (e) {
       toast().error(e.message);
     }
-    const out = jq("#rpgn_out").empty();
-    for (const n of list)
-      jq('<span class="menu_button" style="padding:2px 8px">').text(n).on("click", () => {
-        navigator.clipboard?.writeText(n);
-        toast().success(`Copied ${n}`);
-      }).appendTo(out);
+    nameButtons(list, jq("#rpgn_out").empty());
   });
 }
 (async () => {
