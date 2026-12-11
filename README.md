@@ -19,7 +19,7 @@ Lottale Reuterberg  (f, Nordic)
 Helemøy Hamsen  (f, Nordic)
 ```
 
-- **30 cultures**: English, Iberian, South Asian, Arabic, Chinese, French, Germanic, East Slavic, Japanese, West African, Nordic, Celtic, Korean, Greek, Hebrew, Basque and more. Language and country names work too (`russian`, `mexican`, `viking`).
+- **31 cultures**: English, Iberian, South Asian, Arabic, Chinese, French, Germanic, East Slavic, Japanese, West African, Nordic, Irish, Celtic, Korean, Greek, Hebrew, Basque and more. Language and country names work too (`russian`, `mexican`, `viking`).
 - **Weighted by real use.** Every name comes from Wikidata's records of people who held it, so common names come up often and rare ones rarely, the way a real crowd works.
 - **Eras**: `medieval` (before 1500), `early modern` (1500–1799), `1800s`, `modern`. A medieval Japanese name is drawn from people born then.
 - **Native scripts**: Cyrillic, Japanese, Korean and Chinese spellings, with the family name first where the culture puts it first.

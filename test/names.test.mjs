@@ -15,6 +15,15 @@ test('aliases resolve', () => {
   assert.equal(findCulture('klingon'), null);
 });
 
+test('irish draws Irish names, not the Celtic languages pool', () => {
+  assert.equal(findCulture('irish')?.label, 'Irish');
+  assert.equal(findCulture('ireland')?.label, 'Irish');
+  assert.equal(findCulture('breton')?.label, 'Celtic');
+  const family = new Set(names({ culture: 'irish', count: 200, seed: 1 }).map((n) => n.family));
+  for (const breton of ['Quillévéré', 'Ravalec', 'Plouhinec'])
+    assert.ok(!family.has(breton), breton);
+});
+
 test('count, sex and culture are honoured, no repeats', () => {
   const out = names({ culture: 'french', sex: 'm', count: 20 });
   assert.equal(out.length, 20);
