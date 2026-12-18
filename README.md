@@ -2,6 +2,8 @@
 
 ![An anime elf says "Hi, I'm Elara!" and gets punched: a name generator so AI characters stop being called Elara](https://raw.githubusercontent.com/RPGForgeAI/namesmith/main/media/elara.webp)
 
+> Built for [RPG Forge](https://rpgforge.ai), where you can create and play AI-run text RPGs, and every NPC, town and tavern gets a name. Try the [web version](https://rpgforge.ai/generators/names).
+
 **Your next character won't be called Elara Vance.**
 
 A name generator for AI roleplay, games and writing: real names by culture, sex and era, weighted by how many people actually held them, or invented ones that sound like they belong. It comes as a [SillyTavern extension](#sillytavern-extension) and as the npm package [`namesmith`](https://www.npmjs.com/package/namesmith).
