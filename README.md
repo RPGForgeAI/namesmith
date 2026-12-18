@@ -90,4 +90,4 @@ Names and counts come from [Wikidata](https://www.wikidata.org) (CC0). The word 
 
 Made for [RPG Forge](https://rpgforge.ai), where the NPCs in every generated game are named this way. There's also a [web version](https://rpgforge.ai/generators/names).
 
-[![RPG Forge: create and play AI text RPGs at rpgforge.ai](https://raw.githubusercontent.com/RPGForgeAI/namesmith/main/media/rpgforge-banner.webp)](https://rpgforge.ai)
+[![RPG Forge: create and play AI text RPGs at rpgforge.ai](https://raw.githubusercontent.com/RPGForgeAI/namesmith/main/media/worlds-og-1200x630.png)](https://rpgforge.ai)
